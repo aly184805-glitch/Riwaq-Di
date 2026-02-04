@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>Riwaq Digital</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;font-family:Arial;background:#020617;color:#fff;direction:rtl}
+header{text-align:center;padding:30px}
+h1{color:#22c55e}
+.container{max-width:900px;margin:auto;padding:20px}
+.product{background:#0f172a;padding:20px;border-radius:16px;margin-bottom:15px}
+button{background:#22c55e;border:none;padding:10px 20px;border-radius:10px;cursor:pointer}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);justify-content:center;align-items:center;z-index:999}
+.box{background:#020617;padding:25px;border-radius:16px;max-width:420px;width:90%;text-align:center}
+.wallet{background:#0f172a;padding:10px;border-radius:10px;word-break:break-all;margin:10px 0}
+.copy{background:#0ea5e9}
+.close{background:none;color:#94a3b8;margin-top:10px}
+.hidden-btn{position:fixed;bottom:5px;left:5px;font-size:1px;background:#020617;color:#020617;border:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Riwaq Digital</h1>
+<p>متجر كتب رقمية – تسليم فوري</p>
+</header>
+
+<div class="container" id="store"></div>
+
+<!-- نافذة الدفع -->
+<div id="payModal" class="modal">
+<div class="box">
+<h3>💳 الدفع</h3>
+<p>المبلغ: <b id="payPrice"></b></p>
+<p>USDT (TRC20)</p>
+<div class="wallet" id="wallet"></div>
+<button class="copy" onclick="copyWallet()">📋 نسخ العنوان</button>
+<button onclick="confirmPay()">تم الدفع</button>
+<button class="close" onclick="closeAll()">إغلاق</button>
+</div>
+</div>
+
+<!-- الإيصال -->
+<div id="receipt" class="modal">
+<div class="box">
+<h3>✅ تم الدفع</h3>
+<p>رقم الطلب: <span id="order"></span></p>
+<p id="date"></p>
+<a id="download" style="display:block;background:#22c55e;color:#000;padding:12px;border-radius:10px;text-decoration:none">⬇️ تحميل الكتاب</a>
+<button class="close" onclick="closeAll()">إغلاق</button>
+</div>
+</div>
+
+<!-- لوحة التحكم -->
+<div id="admin" class="modal">
+<div class="box">
+<h3>🔐 لوحة التحكم</h3>
+<input id="aTitle" placeholder="اسم الكتاب"><br><br>
+<input id="aPrice" placeholder="السعر"><br><br>
+<input id="aFile" placeholder="اسم ملف PDF"><br><br>
+<button onclick="addBook()">➕ إضافة</button>
+<button onclick="clearBooks()" style="background:#ef4444">🗑 مسح الكل</button>
+<button class="close" onclick="closeAll()">إغلاق</button>
+</div>
+</div>
+
+<button class="hidden-btn" onclick="openAdmin()">admin</button>
+
+<script>
+/* 🔐 إعدادات */
+const WALLET="TCn8wX1g4HpdkX8gEN7BqRNWKCsSRzgsi8";
+const ADMIN_PASS="1234"; // غيّرها
+
+let books=JSON.parse(localStorage.getItem("books"))||[];
+let currentFile="";
+let currentPrice=0;
+
+const store=document.getElementById("store");
+
+function render(){
+store.innerHTML="";
+books.forEach(b=>{
+const d=document.createElement("div");
+d.className="product";
+d.innerHTML=`<h3>${b.title}</h3><p>${b.price} USDT</p><button onclick="buy('${b.file}',${b.price})">شراء</button>`;
+store.appendChild(d);
+});
+}
+render();
+
+function buy(file,price){
+currentFile=file;
+currentPrice=price;
+document.getElementById("payPrice").innerText=price+" USDT";
+document.getElementById("wallet").innerText=WALLET;
+document.getElementById("payModal").style.display="flex";
+}
+
+function confirmPay(){
+document.getElementById("payModal").style.display="none";
+document.getElementById("receipt").style.display="flex";
+document.getElementById("order").innerText="ORD-"+Math.random().toString(36).substr(2,6);
+document.getElementById("date").innerText=new Date().toLocaleString("ar");
+document.getElementById("download").href=currentFile;
+}
+
+function copyWallet(){
+navigator.clipboard.writeText(WALLET);
+alert("تم نسخ العنوان");
+}
+
+function closeAll(){
+document.querySelectorAll(".modal").forEach(m=>m.style.display="none");
+}
+
+/* الإدارة */
+function openAdmin(){
+const p=prompt("كلمة السر");
+if(p===ADMIN_PASS) document.getElementById("admin").style.display="flex";
+}
+function addBook(){
+const t=aTitle.value,p=aPrice.value,f=aFile.value;
+books.push({title:t,price:p,file:f});
+localStorage.setItem("books",JSON.stringify(books));
+render();
+alert("تمت الإضافة");
+}
+function clearBooks(){
+if(confirm("متأكد؟")){
+books=[];
+localStorage.removeItem("books");
+render();
+}
+}
+</script>
+
+</body>
+</html>
